@@ -28,6 +28,20 @@ Open-source guardrails between an AI agent and the wallet or payment API it cont
 
 </div>
 
+<a id="reviewer-quick-tour"></a>
+
+## 🎯 Reviewer Quick Tour
+
+For senior/staff payments-backend engineers reviewing this codebase:
+
+1. **Problem & State Machine** → [`docs/STATE_MACHINE.md`](docs/STATE_MACHINE.md) — Why UNKNOWN ≠ FAILED, and how reconciliation resolves uncertain states
+2. **PostgreSQL Concurrency & Locking** → [`apps/api/postgres-concurrency.integration.test.ts`](apps/api/postgres-concurrency.integration.test.ts) + [`apps/api/migrations/`](apps/api/migrations/) — Exactly-once execution under 100 parallel claims, budget reservation, `pg_advisory_xact_lock`
+3. **One-Command Docker Demo** → [`docker-compose.yml`](docker-compose.yml) — Full stack with Postgres, API, migrations, and authorize → reserve → UNKNOWN → reconcile demo (run: `docker compose up`)
+4. **Real Tests** → PostgreSQL integration ([`apps/api/postgres-concurrency.integration.test.ts`](apps/api/postgres-concurrency.integration.test.ts)) + LLM guardrails ([`packages/kernel/src/llm-guardrails.test.ts`](packages/kernel/src/llm-guardrails.test.ts)) — Production-grade concurrency chaos and AI agent spend validation
+5. **Live Testnet Proofs** → [On-chain evidence](#proofs) — 7 testnets, committed transaction hashes, CI-verified settlement
+
+**API Spec:** [`docs/api/openapi.yaml`](docs/api/openapi.yaml) | **Observability:** Structured JSON logs, OpenTelemetry tracing, Prometheus `/metrics` endpoint
+
 <a id="start-here"></a>
 
 ## Why Railguard

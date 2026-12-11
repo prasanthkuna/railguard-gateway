@@ -1,0 +1,620 @@
+openapi: 3.1.0
+info:
+  title: Railguard API
+  version: 0.1.0-alpha
+  description: |
+    Open-source guardrails between AI agents and payment rails.
+    
+    Railguard sits between your agent and your wallet, checking every payment before signing,
+    tracking it after sending, and proving the result from chain facts.
+    
+    ## Key Features
+    - **Policy checks** run before wallet signs
+    - **Budget reservation** prevents double-spend
+    - **UNKNOWN state** for timeouts (never marks FAILED when execution may have started)
+    - **Reconciliation** resolves UNKNOWN states from chain facts
+    
+    ## Authentication
+    All endpoints require an `Authorization: Bearer <token>` header with a valid WorkOS session token.
+    
+    ## Base URL
+    - Staging: `https://staging-railguard-s4ii.encr.app`
+    - Local: `http://localhost:4000`
+  contact:
+    name: Prasanth Kuna
+    email: prasanthkuna@gmail.com
+  license:
+    name: Apache-2.0
+    url: https://github.com/prasanthkuna/railguard-gateway/blob/main/LICENSE
+
+servers:
+  - url: https://staging-railguard-s4ii.encr.app
+    description: Staging environment
+  - url: http://localhost:4000
+    description: Local development
+
+security:
+  - bearerAuth: []
+
+paths:
+  /v1/intents:
+    post:
+      summary: Create a financial intent
+      description: |
+        Create a new financial intent for a payment. This is the first step in the payment lifecycle.
+        The intent is validated and stored, but not yet authorized or executed.
+      operationId: createIntent
+      tags:
+        - Intents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIntentRequest'
+            examples:
+              usdcTransfer:
+                summary: USDC transfer
+                value:
+                  idempotencyKey: "idem_123"
+                  intent:
+                    asset: "USDC"
+                    amount: "100"
+                    recipient: "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0"
+                    network: "base-sepolia"
+                    memo: "Invoice payment"
+      responses:
+        '200':
+          description: Intent created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          description: Invalid intent data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/intents/{id}/authorize:
+    post:
+      summary: Authorize a financial intent
+      description: |
+        Run policy checks and reserve budget for an intent. If approved, the intent
+        is ready for execution. This step does not broadcast the transaction.
+      operationId: authorizeIntent
+      tags:
+        - Intents
+      parameters:
+        - $ref: '#/components/parameters/IntentId'
+      responses:
+        '200':
+          description: Authorization completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorizationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/intents/{id}/execute:
+    post:
+      summary: Execute a financial intent
+      description: |
+        Execute an authorized intent via the configured payment rail (e.g., CDP on Base Sepolia).
+        This broadcasts the transaction and returns its status. If the response is lost due to timeout,
+        the status will be UNKNOWN until reconciliation.
+      operationId: executeIntent
+      tags:
+        - Intents
+      parameters:
+        - $ref: '#/components/parameters/IntentId'
+      responses:
+        '200':
+          description: Execution initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Execution already in progress or completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/intents/{id}/execute-external:
+    post:
+      summary: Execute intent with external wallet
+      description: |
+        Get a prepared transaction for execution via an external wallet (e.g., MetaMask).
+        Returns the transaction details but does not broadcast. The agent must broadcast
+        via their own wallet and then call /v1/executions/{id}/observe with the tx hash.
+      operationId: executeExternalIntent
+      tags:
+        - Intents
+      parameters:
+        - $ref: '#/components/parameters/IntentId'
+      responses:
+        '200':
+          description: Transaction prepared for external wallet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalExecutionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/executions/{id}/observe:
+    post:
+      summary: Observe external wallet execution
+      description: |
+        Report the transaction hash from an external wallet execution. Railguard will
+        verify the transaction on-chain and update the execution status.
+      operationId: observeExecution
+      tags:
+        - Executions
+      parameters:
+        - $ref: '#/components/parameters/ExecutionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - txHash
+              properties:
+                txHash:
+                  type: string
+                  description: Transaction hash from the external wallet broadcast
+                  example: "0x243ec1e8eb6a992a85a035af11edd5ff70d78e3b84e7eb6c78ab5badc409608d"
+      responses:
+        '200':
+          description: Execution observed and verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionObservationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/executions/{id}:
+    get:
+      summary: Get execution details
+      description: |
+        Retrieve the current status and details of an execution, including any
+        settlement evidence if the execution is confirmed.
+      operationId: getExecution
+      tags:
+        - Executions
+      parameters:
+        - $ref: '#/components/parameters/ExecutionId'
+      responses:
+        '200':
+          description: Execution details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionDetails'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v1/executions:
+    get:
+      summary: List executions
+      description: List recent executions for the authenticated organization
+      operationId: listExecutions
+      tags:
+        - Executions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of executions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  executions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExecutionSummary'
+                  total:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v1/executions/{id}/evidence:
+    get:
+      summary: Get execution evidence
+      description: |
+        Retrieve the tamper-evident evidence envelope for a completed execution.
+        This includes the authorization, execution, and settlement facts.
+      operationId: getEvidence
+      tags:
+        - Evidence
+      parameters:
+        - $ref: '#/components/parameters/ExecutionId'
+      responses:
+        '200':
+          description: Evidence envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Execution not yet completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      description: |
+        Prometheus text format metrics including:
+        - railguard_payment_decision_total (counter)
+        - railguard_payment_outcome_total (counter)
+        - railguard_unknown_execution_count (gauge)
+        - railguard_reconciliation_age_seconds (histogram)
+      operationId: getMetrics
+      tags:
+        - Observability
+      security: []
+      responses:
+        '200':
+          description: Prometheus metrics in text format
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: |
+                  # TYPE railguard_payment_decision_total counter
+                  railguard_payment_decision_total{decision="ALLOW",rail="base",reason="none"} 42
+                  railguard_payment_decision_total{decision="DENY",rail="base",reason="over_budget"} 3
+
+  /health:
+    get:
+      summary: Health check
+      description: Check if the API is healthy and ready to accept requests
+      operationId: healthCheck
+      tags:
+        - System
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  timestamp:
+                    type: string
+                    format: date-time
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: WorkOS session token
+
+  parameters:
+    IntentId:
+      name: id
+      in: path
+      required: true
+      description: Financial intent ID
+      schema:
+        type: string
+        example: "intent_abc123"
+
+    ExecutionId:
+      name: id
+      in: path
+      required: true
+      description: Execution ID
+      schema:
+        type: string
+        example: "exec_xyz789"
+
+  schemas:
+    CreateIntentRequest:
+      type: object
+      required:
+        - idempotencyKey
+        - intent
+      properties:
+        idempotencyKey:
+          type: string
+          description: Client-provided idempotency key to prevent duplicate intents
+          example: "idem_123"
+        intent:
+          type: object
+          required:
+            - asset
+            - amount
+            - recipient
+            - network
+          properties:
+            asset:
+              type: string
+              description: Asset ticker
+              example: "USDC"
+            amount:
+              type: string
+              description: Amount in asset units (string to preserve precision)
+              example: "100.50"
+            recipient:
+              type: string
+              description: Recipient address
+              example: "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0"
+            network:
+              type: string
+              description: Network identifier
+              example: "base-sepolia"
+            memo:
+              type: string
+              description: Optional payment memo
+              example: "Invoice #123"
+
+    IntentResponse:
+      type: object
+      properties:
+        intent:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "intent_abc123"
+            asset:
+              type: string
+            amount:
+              type: string
+            recipient:
+              type: string
+            network:
+              type: string
+        status:
+          $ref: '#/components/schemas/ExecutionStatus'
+        paymentIntentId:
+          type: string
+        executionId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthorizationResponse:
+      type: object
+      properties:
+        grant:
+          type: object
+          properties:
+            decision:
+              type: string
+              enum: [ALLOW, DENY]
+            reason:
+              type: string
+            budgetReserved:
+              type: boolean
+        status:
+          $ref: '#/components/schemas/ExecutionStatus'
+
+    ExecutionResponse:
+      type: object
+      properties:
+        executionId:
+          type: string
+        intentId:
+          type: string
+        status:
+          $ref: '#/components/schemas/ExecutionStatus'
+        txHash:
+          type: string
+        explorerUrl:
+          type: string
+
+    ExternalExecutionResponse:
+      type: object
+      properties:
+        executionId:
+          type: string
+        intentId:
+          type: string
+        status:
+          $ref: '#/components/schemas/ExecutionStatus'
+        broadcastSheet:
+          type: object
+          description: Transaction details for external wallet
+          properties:
+            to:
+              type: string
+            from:
+              type: string
+            data:
+              type: string
+            value:
+              type: string
+
+    ExecutionObservationResponse:
+      type: object
+      properties:
+        executionId:
+          type: string
+        intentId:
+          type: string
+        status:
+          $ref: '#/components/schemas/ExecutionStatus'
+        txHash:
+          type: string
+        explorerUrl:
+          type: string
+
+    ExecutionDetails:
+      type: object
+      properties:
+        executionId:
+          type: string
+        intentId:
+          type: string
+        status:
+          $ref: '#/components/schemas/ExecutionStatus'
+        intent:
+          type: object
+        evidence:
+          $ref: '#/components/schemas/EvidenceEnvelope'
+
+    ExecutionSummary:
+      type: object
+      properties:
+        executionId:
+          type: string
+        intentId:
+          type: string
+        status:
+          $ref: '#/components/schemas/ExecutionStatus'
+        amount:
+          type: string
+        recipient:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    EvidenceEnvelope:
+      type: object
+      properties:
+        version:
+          type: string
+        executionId:
+          type: string
+        authorization:
+          type: object
+        execution:
+          type: object
+        settlement:
+          type: object
+        audit:
+          type: object
+          properties:
+            hash:
+              type: string
+            timestamp:
+              type: string
+              format: date-time
+
+    ExecutionStatus:
+      type: string
+      enum:
+        - CREATED
+        - AUTHORIZED
+        - EXECUTING
+        - SUBMITTED
+        - UNKNOWN
+        - CONFIRMED
+        - FAILED
+        - DENIED
+        - REVERSED
+      description: |
+        Execution lifecycle status:
+        - CREATED: Intent created, not yet authorized
+        - AUTHORIZED: Policy approved, budget reserved
+        - EXECUTING: Execution in progress
+        - SUBMITTED: Transaction broadcast, outcome uncertain
+        - UNKNOWN: Timeout after submission, requires reconciliation
+        - CONFIRMED: Settlement verified on chain
+        - FAILED: Execution failed before broadcast
+        - DENIED: Policy denied before broadcast
+        - REVERSED: Transaction reverted on chain
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Authentication required or failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+tags:
+  - name: Intents
+    description: Create and manage financial intents
+  - name: Executions
+    description: Execute and monitor payment executions
+  - name: Evidence
+    description: Retrieve tamper-evident evidence envelopes
+  - name: Observability
+    description: Metrics and health checks
+  - name: System
+    description: System health and status

@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: railguard-postgres
+    environment:
+      POSTGRES_USER: railguard
+      POSTGRES_PASSWORD: railguard_dev
+      POSTGRES_DB: railguard
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./apps/api/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U railguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: railguard-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://railguard:railguard_dev@postgres:5432/railguard
+      PAYMENT_MODE: demo
+      ALLOW_DEV_HEADER_AUTH: "true"
+      X402_GUARD_ENABLED: "false"
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  demo:
+    image: oven/bun:1.3.4-slim
+    container_name: railguard-demo
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./scripts:/scripts
+      - ./packages:/packages
+    working_dir: /scripts
+    command: >
+      sh -c "
+        echo '=== Railguard Demo: Authorize → Reserve → UNKNOWN → Reconcile ==='
+        echo ''
+        echo 'Starting demo script...'
+        bun run /scripts/docker-demo.ts
+      "
+
+volumes:
+  postgres_data:

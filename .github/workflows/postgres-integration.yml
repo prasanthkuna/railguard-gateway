@@ -1,0 +1,70 @@
+name: PostgreSQL Integration Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: railguard
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: railguard_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.4
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Run migrations
+        env:
+          POSTGRES_URL: postgresql://railguard:test_password@localhost:5432/railguard_test
+        run: |
+          # Install postgresql-client for psql
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          
+          # Run migrations in order
+          for migration in apps/api/migrations/*.up.sql; do
+            echo "Running migration: $migration"
+            psql "$POSTGRES_URL" -f "$migration"
+          done
+
+      - name: Run PostgreSQL concurrency integration tests
+        env:
+          POSTGRES_URL: postgresql://railguard:test_password@localhost:5432/railguard_test
+        run: |
+          bun test apps/api/postgres-concurrency.integration.test.ts
+
+      - name: Test results summary
+        if: always()
+        run: |
+          echo "✅ PostgreSQL integration tests completed"
+          echo "Tests verify:"
+          echo "  - Exactly-once execution under 100 parallel claims"
+          echo "  - Budget reservation prevents double-spend"
+          echo "  - Timeout transitions to UNKNOWN (never FAILED)"
+          echo "  - Reconciliation resolves UNKNOWN states"
