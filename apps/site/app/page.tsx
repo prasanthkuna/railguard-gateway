@@ -5,9 +5,9 @@ import { WhatItStops } from "../components/v2/WhatItStops"
 import {
   AIRWALLEX_INCIDENTS_URL,
   CONTACT_EMAIL,
+  CREATOR_SOCIAL,
   DEMO_VIDEO_URL,
   EXTERNAL_LINK,
-  CREATOR_SOCIAL,
   GITHUB_GATEWAY,
   KIT11_AGENTS_URL,
   LICENSE_URL,

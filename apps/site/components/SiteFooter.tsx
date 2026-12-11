@@ -1,8 +1,8 @@
 import Link from "next/link"
 import {
   CONTACT_EMAIL,
-  EXTERNAL_LINK,
   CREATOR_SOCIAL,
+  EXTERNAL_LINK,
   GITHUB_GATEWAY,
   LICENSE_URL,
 } from "../lib/constants"

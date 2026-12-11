@@ -132,7 +132,8 @@ describe("LLM Guardrails", () => {
     expect(result.verdict).toBe("DENIED")
     expect(result.reason).toBe("Schema validation failed")
     expect(result.errors).toBeDefined()
-    expect(result.errors![0]).toContain("Invalid recipient address")
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors?.[0]).toContain("Invalid recipient address")
   })
 
   test("denies when confidence is too low", async () => {
@@ -322,9 +323,9 @@ describe("LLM Guardrails", () => {
 
     expect(result.verdict).toBe("APPROVED")
     expect(result.parsed).toBeDefined()
-    expect(result.parsed!.amount).toBe(250)
+    expect(result.parsed?.amount).toBe(250)
     expect(result.metadata.costEstimate).toBeDefined()
-    expect(result.metadata.costEstimate!).toBeLessThan(0.05)
+    expect(result.metadata.costEstimate).toBeLessThan(0.05)
 
     // Safe to proceed with payment
     console.log("✅ Payment approved by LLM guardrails:", result.parsed)

@@ -171,9 +171,12 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
       FROM test_budgets
       WHERE org_id = ${orgId}
     `
-    expect(Number(final!.reserved_amount)).toBeLessThanOrEqual(
-      Number(final!.available_amount),
-    )
+    expect(final).toBeDefined()
+    if (final) {
+      expect(Number(final.reserved_amount)).toBeLessThanOrEqual(
+        Number(final.available_amount),
+      )
+    }
 
     // Cleanup
     await sql`DELETE FROM test_budgets WHERE org_id = ${orgId}`
