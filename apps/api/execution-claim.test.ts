@@ -1,3 +1,7 @@
+/**
+ * Unit test: payment execution claim serialization (in-memory).
+ * For real PostgreSQL concurrency tests, see postgres-concurrency.integration.test.ts
+ */
 import { describe, expect, it } from "bun:test"
 
 async function claimPreparedStatus(

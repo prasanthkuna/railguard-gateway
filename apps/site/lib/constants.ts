@@ -24,7 +24,7 @@ export const STAGING_API =
   process.env.NEXT_PUBLIC_API_URL || "https://staging-railguard-s4ii.encr.app"
 export const GITHUB_PROFILE = "https://github.com/prasanthkuna"
 
-export const FOUNDER_SOCIAL = {
+export const CREATOR_SOCIAL = {
   name: "Prasanth Kuna",
   github: GITHUB_PROFILE,
   linkedin: "https://www.linkedin.com/in/prasanth-kuna-1463631b3/",

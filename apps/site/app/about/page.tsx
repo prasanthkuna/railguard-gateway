@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CONTACT_EMAIL, EXTERNAL_LINK, FOUNDER_SOCIAL, GITHUB_GATEWAY } from "../../lib/constants"
+import { CONTACT_EMAIL, CREATOR_SOCIAL, EXTERNAL_LINK, GITHUB_GATEWAY } from "../../lib/constants"
 
 export const metadata: Metadata = {
   title: "About",
@@ -21,7 +21,7 @@ export default function AboutPage() {
     <main className="ui-main">
       <section className="ui-page-hero">
         <p className="ui-kicker">About</p>
-        <h1>Built in the open by {FOUNDER_SOCIAL.name}.</h1>
+        <h1>Built in the open by {CREATOR_SOCIAL.name}.</h1>
         <p className="ui-lead">
           Railguard is my open-source personal project. I am a payments and backend engineer. I
           built Railguard because AI agents are starting to move money, and the hard parts (retries,
@@ -68,7 +68,7 @@ export default function AboutPage() {
               <li>
                 <span>GitHub</span>
                 <span>
-                  <a href={FOUNDER_SOCIAL.github} {...EXTERNAL_LINK}>
+                  <a href={CREATOR_SOCIAL.github} {...EXTERNAL_LINK}>
                     prasanthkuna
                   </a>
                 </span>
@@ -76,7 +76,7 @@ export default function AboutPage() {
               <li>
                 <span>LinkedIn</span>
                 <span>
-                  <a href={FOUNDER_SOCIAL.linkedin} {...EXTERNAL_LINK}>
+                  <a href={CREATOR_SOCIAL.linkedin} {...EXTERNAL_LINK}>
                     Prasanth Kuna
                   </a>
                 </span>
@@ -84,7 +84,7 @@ export default function AboutPage() {
               <li>
                 <span>X</span>
                 <span>
-                  <a href={FOUNDER_SOCIAL.x} {...EXTERNAL_LINK}>
+                  <a href={CREATOR_SOCIAL.x} {...EXTERNAL_LINK}>
                     @prasanth_kuna
                   </a>
                 </span>

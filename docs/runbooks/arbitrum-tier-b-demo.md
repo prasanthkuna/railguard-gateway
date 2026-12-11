@@ -5,7 +5,7 @@
 1. Sign in to https://prebroadcast.vercel.app/executions
 2. Click **Create test intent** (Arbitrum Sepolia only — no network selector)
 3. On execution detail, copy token / recipient / **0.01 USDC** amount → send ERC-20 transfer from **your wallet** (Railguard does not sign)
-4. Paste **tx hash** → **Verify transaction** → status **SETTLED** + evidence envelope
+4. Paste **tx hash** → **Verify transaction** → status **Confirmed** + evidence envelope
 
 Public judges: https://railguard-site.vercel.app/proof/arbitrum-sepolia (no auth)
 

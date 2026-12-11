@@ -22,7 +22,7 @@ Preview: `bun run --filter @railguard/video dev` → compositions `ArbitrumHero`
 
 ## Checklist before upload
 
-- [ ] Hero shows: happy path → **REPLAY BLOCKED** → failure table → **SETTLED** proof (no WorkOS / PreBroadcast)
+- [ ] Hero shows: happy path → **REPLAY BLOCKED** → failure table → **Confirmed** proof (no WorkOS / PreBroadcast)
 - [ ] VO matches picture (regenerate if you changed `vo-hero.txt`)
 - [ ] `bun run verify-hackquest-pack` passes
 - [ ] YouTube unlisted URL in `docs/grants/HACKQUEST_ARBITRUM_COPY.md`

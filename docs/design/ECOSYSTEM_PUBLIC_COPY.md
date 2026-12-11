@@ -36,5 +36,5 @@ Judges discover programs from the submission form. The **Arbitrum page** should 
 ## Video alignment (before render)
 
 - `apps/hyperframes/SCRIPT.md` — product VO only (see revised script)
-- On-screen proof cards — tx hash, hook address, SETTLED (no event branding)
+- On-screen proof cards — tx hash, hook address, Confirmed (no event branding)
 - `GOAL.md` / `docs/grants/*` — may mention HackQuest for agent context; not spoken in VO

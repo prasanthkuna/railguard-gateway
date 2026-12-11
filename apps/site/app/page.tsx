@@ -5,9 +5,9 @@ import { WhatItStops } from "../components/v2/WhatItStops"
 import {
   AIRWALLEX_INCIDENTS_URL,
   CONTACT_EMAIL,
+  CREATOR_SOCIAL,
   DEMO_VIDEO_URL,
   EXTERNAL_LINK,
-  FOUNDER_SOCIAL,
   GITHUB_GATEWAY,
   KIT11_AGENTS_URL,
   LICENSE_URL,
@@ -201,7 +201,7 @@ if (result.decision === "ALLOW")
         <div className="ui-builder">
           <div>
             <p className="ui-kicker">Built by</p>
-            <h2 className="ui-h2">{FOUNDER_SOCIAL.name}</h2>
+            <h2 className="ui-h2">{CREATOR_SOCIAL.name}</h2>
             <p className="ui-lead">
               Railguard is my open-source personal project. I am a payments and backend engineer,
               and I built it to show that agent payments can be safe by default.
@@ -219,7 +219,7 @@ if (result.decision === "ALLOW")
               <li>
                 <span>GitHub</span>
                 <span>
-                  <a href={FOUNDER_SOCIAL.github} {...EXTERNAL_LINK}>
+                  <a href={CREATOR_SOCIAL.github} {...EXTERNAL_LINK}>
                     prasanthkuna
                   </a>
                 </span>
@@ -227,7 +227,7 @@ if (result.decision === "ALLOW")
               <li>
                 <span>LinkedIn</span>
                 <span>
-                  <a href={FOUNDER_SOCIAL.linkedin} {...EXTERNAL_LINK}>
+                  <a href={CREATOR_SOCIAL.linkedin} {...EXTERNAL_LINK}>
                     Prasanth Kuna
                   </a>
                 </span>
@@ -235,7 +235,7 @@ if (result.decision === "ALLOW")
               <li>
                 <span>X</span>
                 <span>
-                  <a href={FOUNDER_SOCIAL.x} {...EXTERNAL_LINK}>
+                  <a href={CREATOR_SOCIAL.x} {...EXTERNAL_LINK}>
                     @prasanth_kuna
                   </a>
                 </span>

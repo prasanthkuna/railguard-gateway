@@ -23,7 +23,7 @@
 Target **under 3 minutes**, zero wallet, zero WorkOS.
 
 1. **Public proof** — https://railguard-site.vercel.app/proof/arbitrum-sepolia  
-   Confirm: `SETTLED`, execution id `exec_b73824e9-726f-4d59-af49-ac5cd1e1c9aa`, tx prefix `0x243ec1e8…`.
+   Confirm: `Confirmed`, execution id `exec_b73824e9-726f-4d59-af49-ac5cd1e1c9aa`, tx prefix `0x243ec1e8…`.
 2. **Sepolia transaction** — link from proof page → token transfer, amount, recipient.
 3. **Hook deployment** — separate section on same page → contract `0x756829…965E` (settlement tx did not traverse hook; say that once).
 4. **Failure Lab** — https://railguard-site.vercel.app/attack → **Simulate attack** (client-side; not on-chain).
@@ -44,7 +44,7 @@ Use when a judge explicitly wants to **drive** the operator UI (not required for
 | 3 | Go to **Executions** → scroll **Arbitrum wallet test** | Wallet verification block visible (requires **current deploy**) |
 | 4 | **Create test intent** *or* open deep link below | Execution detail loads |
 | 5 | Read **Send with your wallet** panel | Copy recipient / amount; **no Railguard signing** |
-| 6 | *(Optional)* Send 0.01 USDC from own wallet + **Verify transaction** | Status **SETTLED** |
+| 6 | *(Optional)* Send 0.01 USDC from own wallet + **Verify transaction** | Status **Confirmed** |
 
 **Stable read-only deep link (after login):**  
 `/executions/exec_b73824e9-726f-4d59-af49-ac5cd1e1c9aa`
@@ -88,8 +88,8 @@ Remotion mode **`RAILGUARD_VIDEO_MODE=submission`** (default) uses only `SUBMISS
 
 ### P1 — Operator first-run clarity (small UI)
 
-- [x] **`/login?intent=judge`** → after auth, SETTLED deep link + `?guide=judge` banner
-- [x] **`/welcome`** + executions **Start here** cards (SETTLED · Failure Lab · create intent)
+- [x] **`/login?intent=judge`** → after auth, Confirmed deep link + `?guide=judge` banner
+- [x] **`/welcome`** + executions **Start here** cards (Confirmed · Failure Lab · create intent)
 - [x] Login: judges pointed to public proof without signing in
 
 ### P2 — Video / capture
@@ -119,7 +119,7 @@ Remotion mode **`RAILGUARD_VIDEO_MODE=submission`** (default) uses only `SUBMISS
 ## Success criteria
 
 - A judge following **only** grant links never hits WorkOS unless they choose operator.
-- Hero video shows **clickable public proof** and **SETTLED** readable without pause.
+- Hero video shows **clickable public proof** and **Confirmed** readable without pause.
 - Anyone who does sign in sees **numbered next step** within one screen.
 - `verify-hackquest-pack` and video pipeline docs both point to this runbook.
 
