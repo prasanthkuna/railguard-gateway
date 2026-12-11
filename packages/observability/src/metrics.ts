@@ -1,6 +1,6 @@
 /**
  * Prometheus metrics for Railguard payment operations.
- * 
+ *
  * Exposes /metrics endpoint in Prometheus text format.
  * Metrics include:
  * - railguard_payment_decision_total (counter)
@@ -112,13 +112,15 @@ class InMemoryHistogram implements Histogram {
     this.totals.set(key, (this.totals.get(key) || 0) + 1)
 
     // Update buckets
-    const bucketCounts = this.counts.get(key)!
-    for (let i = 0; i < this.buckets.length; i++) {
-      if (value <= this.buckets[i]) {
-        bucketCounts[i]++
+    const bucketCounts = this.counts.get(key)
+    if (bucketCounts) {
+      for (let i = 0; i < this.buckets.length; i++) {
+        if (value <= this.buckets[i]) {
+          bucketCounts[i]++
+        }
       }
+      bucketCounts[this.buckets.length]++ // +Inf bucket
     }
-    bucketCounts[this.buckets.length]++ // +Inf bucket
   }
 
   private labelKey(labels?: Record<string, string>): string {
@@ -142,7 +144,9 @@ class InMemoryHistogram implements Histogram {
         const le = this.buckets[i]
         lines.push(`${this.name}_bucket${labelPrefix},le="${le}"} ${bucketCounts[i]}`)
       }
-      lines.push(`${this.name}_bucket${labelPrefix},le="+Inf"} ${bucketCounts[this.buckets.length]}`)
+      lines.push(
+        `${this.name}_bucket${labelPrefix},le="+Inf"} ${bucketCounts[this.buckets.length]}`,
+      )
 
       // Sum and count
       const labelStr = labels ? `{${labels}}` : ""
@@ -160,24 +164,30 @@ class MetricsRegistry {
   private histograms = new Map<string, InMemoryHistogram>()
 
   counter(name: string): Counter {
-    if (!this.counters.has(name)) {
-      this.counters.set(name, new InMemoryCounter(name))
+    let counter = this.counters.get(name)
+    if (!counter) {
+      counter = new InMemoryCounter(name)
+      this.counters.set(name, counter)
     }
-    return this.counters.get(name)!
+    return counter
   }
 
   gauge(name: string): Gauge {
-    if (!this.gauges.has(name)) {
-      this.gauges.set(name, new InMemoryGauge(name))
+    let gauge = this.gauges.get(name)
+    if (!gauge) {
+      gauge = new InMemoryGauge(name)
+      this.gauges.set(name, gauge)
     }
-    return this.gauges.get(name)!
+    return gauge
   }
 
   histogram(name: string): Histogram {
-    if (!this.histograms.has(name)) {
-      this.histograms.set(name, new InMemoryHistogram(name))
+    let histogram = this.histograms.get(name)
+    if (!histogram) {
+      histogram = new InMemoryHistogram(name)
+      this.histograms.set(name, histogram)
     }
-    return this.histograms.get(name)!
+    return histogram
   }
 
   /**
@@ -198,7 +208,7 @@ class MetricsRegistry {
       sections.push(histogram.format())
     }
 
-    return sections.join("\n\n") + "\n"
+    return `${sections.join("\n\n")}\n`
   }
 }
 
@@ -232,7 +242,10 @@ export function recordDecision(decision: "ALLOW" | "DENY", rail: string, reason?
 /**
  * Record a payment outcome.
  */
-export function recordOutcome(outcome: "confirmed" | "failed" | "unknown" | "reversed", rail: string) {
+export function recordOutcome(
+  outcome: "confirmed" | "failed" | "unknown" | "reversed",
+  rail: string,
+) {
   paymentOutcomeTotal.inc({
     outcome,
     rail,

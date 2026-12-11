@@ -1,6 +1,6 @@
 /**
  * Tests for LLM structured-output guardrails.
- * 
+ *
  * Demonstrates production-safe validation of LLM tool calls for agent payments.
  */
 
@@ -295,7 +295,7 @@ describe("LLM Guardrails", () => {
     expect(output.confidence).toBe(0.92)
     expect(output.latencyMs).toBe(1500)
     expect(output.tokens).toBeDefined()
-    expect(output.tokens!.total).toBeGreaterThan(0)
+    expect(output.tokens?.total).toBeGreaterThan(0)
   })
 
   test("end-to-end: approve safe payment after LLM call", async () => {

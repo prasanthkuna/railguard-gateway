@@ -1,12 +1,12 @@
 /**
  * PostgreSQL concurrency integration tests.
- * 
+ *
  * Requirements:
  * 1. Run against a real Postgres instance (not mocks)
  * 2. Prove exactly-once execution under high concurrency (50-100 parallel claims)
  * 3. Prove UNKNOWN timeout behavior (never marks FAILED when execution may have started)
  * 4. Prove reconciliation resolves UNKNOWN states cleanly
- * 
+ *
  * Run: POSTGRES_URL=postgresql://user:pass@localhost:5432/railguard_test bun test apps/api/postgres-concurrency.integration.test.ts
  */
 
@@ -54,9 +54,9 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
   })
 
   test("exactly one winner among 100 concurrent claims with real Postgres locking", async () => {
-    const orgId = "org_concurrency_test_" + Date.now()
-    const executionId = "exec_" + Date.now()
-    const idempotencyKey = "idem_" + Date.now()
+    const orgId = `org_concurrency_test_${Date.now()}`
+    const executionId = `exec_${Date.now()}`
+    const idempotencyKey = `idem_${Date.now()}`
 
     // Setup: insert prepared execution
     await sql`
@@ -89,9 +89,7 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
     }
 
     // Launch 100 concurrent claims
-    const claims = await Promise.all(
-      Array.from({ length: 100 }, (_, i) => claimExecution(i)),
-    )
+    const claims = await Promise.all(Array.from({ length: 100 }, (_, i) => claimExecution(i)))
 
     // Verify: exactly one winner
     const winners = claims.filter((c) => c.claimed)
@@ -108,7 +106,7 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
   })
 
   test("budget reservation prevents double-spend under concurrency", async () => {
-    const orgId = "org_budget_test_" + Date.now()
+    const orgId = `org_budget_test_${Date.now()}`
 
     // Setup: org has 100 USDC budget
     await sql`
@@ -173,9 +171,7 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
     `
     expect(final).toBeDefined()
     if (final) {
-      expect(Number(final.reserved_amount)).toBeLessThanOrEqual(
-        Number(final.available_amount),
-      )
+      expect(Number(final.reserved_amount)).toBeLessThanOrEqual(Number(final.available_amount))
     }
 
     // Cleanup
@@ -183,9 +179,9 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
   })
 
   test("timeout during submission transitions to UNKNOWN, never FAILED", async () => {
-    const orgId = "org_timeout_test_" + Date.now()
-    const executionId = "exec_timeout_" + Date.now()
-    const idempotencyKey = "idem_timeout_" + Date.now()
+    const orgId = `org_timeout_test_${Date.now()}`
+    const executionId = `exec_timeout_${Date.now()}`
+    const idempotencyKey = `idem_timeout_${Date.now()}`
 
     // Setup: execution is claimed and ready to broadcast
     await sql`
@@ -255,10 +251,10 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
   })
 
   test("reconciliation resolves UNKNOWN state to confirmed", async () => {
-    const orgId = "org_reconcile_test_" + Date.now()
-    const executionId = "exec_reconcile_" + Date.now()
-    const idempotencyKey = "idem_reconcile_" + Date.now()
-    const txHash = "0xabcd1234" + Date.now()
+    const orgId = `org_reconcile_test_${Date.now()}`
+    const executionId = `exec_reconcile_${Date.now()}`
+    const idempotencyKey = `idem_reconcile_${Date.now()}`
+    const txHash = `0xabcd1234${Date.now()}`
 
     // Setup: execution is in UNKNOWN state with a tx hash
     await sql`
@@ -287,15 +283,14 @@ describe.skipIf(SKIP_INTEGRATION)("PostgreSQL concurrency integration", () => {
             WHERE id = ${executionId}
           `
           return { reconciled: true, decision: "confirmed" }
-        } else {
-          // Not found on chain after reasonable time: mark as failed
-          await tx`
+        }
+        // Not found on chain after reasonable time: mark as failed
+        await tx`
             UPDATE test_executions
             SET status = 'failed', updated_at = NOW()
             WHERE id = ${executionId}
           `
-          return { reconciled: true, decision: "failed" }
-        }
+        return { reconciled: true, decision: "failed" }
       })
     }
 

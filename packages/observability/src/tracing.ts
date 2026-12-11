@@ -1,11 +1,11 @@
 /**
  * OpenTelemetry tracing instrumentation for payment lifecycle.
- * 
+ *
  * Configuration via environment variables:
  * - OTEL_EXPORTER_OTLP_ENDPOINT: OTLP endpoint (e.g., http://localhost:4318)
  * - OTEL_SERVICE_NAME: Service name (default: "railguard-api")
  * - OTEL_TRACES_ENABLED: Enable tracing (default: "false")
- * 
+ *
  * Usage:
  *   const span = startSpan("payment.authorize", { executionId })
  *   try {
@@ -63,7 +63,7 @@ class ConsoleSpan implements Span {
   }
 
   recordException(error: Error) {
-    this.attributes["error"] = true
+    this.attributes.error = true
     this.attributes["error.message"] = error.message
     this.attributes["error.type"] = error.name
   }

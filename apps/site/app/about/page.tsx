@@ -1,11 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  CONTACT_EMAIL,
-  CREATOR_SOCIAL,
-  EXTERNAL_LINK,
-  GITHUB_GATEWAY,
-} from "../../lib/constants"
+import { CONTACT_EMAIL, CREATOR_SOCIAL, EXTERNAL_LINK, GITHUB_GATEWAY } from "../../lib/constants"
 
 export const metadata: Metadata = {
   title: "About",

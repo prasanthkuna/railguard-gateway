@@ -1,12 +1,12 @@
 /**
  * Production-safe LLM structured-output guardrails for AI agent payments.
- * 
+ *
  * Demonstrates:
  * 1. Strict Zod schema validation of LLM tool-call proposals
  * 2. Deterministic denial on malformed JSON or prompt-injected payloads
  * 3. Graceful fallback on LLM timeout or low-confidence output
  * 4. Structured logging of latency, token/cost budget, and guardrail verdict
- * 
+ *
  * Example:
  *   const guardrail = createLLMGuardrail(paymentRequestSchema)
  *   const result = await guardrail.validate(llmOutput, { timeout: 30000, maxTokens: 1000 })
@@ -50,7 +50,11 @@ export interface GuardrailConfig {
 
 export interface Schema<T> {
   parse(data: unknown): T
-  safeParse(data: unknown): { success: boolean; data?: T; error?: { errors: Array<{ message: string }> } }
+  safeParse(data: unknown): {
+    success: boolean
+    data?: T
+    error?: { errors: Array<{ message: string }> }
+  }
 }
 
 /**
@@ -124,7 +128,13 @@ export class LLMGuardrail<T> {
 
     if (!result.success) {
       const errors = result.error?.errors.map((e) => e.message) || ["Unknown validation error"]
-      return this.deny("DENIED", "Schema validation failed", startTime, output.tokens?.total, errors)
+      return this.deny(
+        "DENIED",
+        "Schema validation failed",
+        startTime,
+        output.tokens?.total,
+        errors,
+      )
     }
 
     // Guardrail 7: Prompt injection detection
@@ -146,9 +156,10 @@ export class LLMGuardrail<T> {
         validatedAt: new Date().toISOString(),
         latencyMs: Date.now() - startTime,
         tokenCount: output.tokens?.total,
-        costEstimate: output.tokens?.total && config.costPerToken
-          ? output.tokens.total * config.costPerToken
-          : undefined,
+        costEstimate:
+          output.tokens?.total && config.costPerToken
+            ? output.tokens.total * config.costPerToken
+            : undefined,
       },
     }
   }
@@ -202,7 +213,10 @@ export class LLMGuardrail<T> {
 /**
  * Create an LLM guardrail for a schema.
  */
-export function createLLMGuardrail<T>(schema: Schema<T>, config?: GuardrailConfig): LLMGuardrail<T> {
+export function createLLMGuardrail<T>(
+  schema: Schema<T>,
+  config?: GuardrailConfig,
+): LLMGuardrail<T> {
   return new LLMGuardrail(schema, config)
 }
 
@@ -222,7 +236,8 @@ export async function simulateLLMCall(
   await new Promise((resolve) => setTimeout(resolve, latency))
 
   const promptTokens = options.tokens?.prompt || Math.ceil(prompt.length / 4)
-  const completionTokens = options.tokens?.completion || Math.ceil((options.output?.length || 100) / 4)
+  const completionTokens =
+    options.tokens?.completion || Math.ceil((options.output?.length || 100) / 4)
 
   return {
     raw: options.output || '{"status":"success"}',

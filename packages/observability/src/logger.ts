@@ -1,6 +1,6 @@
 /**
  * Structured JSON logging with correlation IDs for payment lifecycle tracing.
- * 
+ *
  * Usage:
  *   const log = createLogger({ service: "api", requestId: req.id })
  *   log.info("payment_authorized", { executionId, amount })
