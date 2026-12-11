@@ -1,7 +1,0 @@
-{
-  "mcpServers": {
-    "encore-cloud": {
-      "url": "https://api.encore.dev/mcp"
-    }
-  }
-}

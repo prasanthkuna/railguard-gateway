@@ -16,8 +16,7 @@
       "docs/**",
       "evidence/**",
       ".vercel/**",
-      ".agents/**",
-      "services/gateway-dotnet/**/obj/**"
+      ".agents/**"
     ]
   },
   "formatter": {

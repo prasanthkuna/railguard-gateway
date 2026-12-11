@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 import { Space_Grotesk } from "next/font/google"
 import { SiteFooter } from "../components/SiteFooter"
 import { SiteHeader } from "../components/SiteHeader"
-import { founderJsonLd } from "../lib/founder-jsonld"
+import { creatorJsonLd } from "../lib/creator-jsonld"
 import { siteOrigin } from "../lib/site-seo"
 import "./globals.css"
 import "./responsive.css"
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const jsonLd = JSON.stringify(founderJsonLd()).replace(/</g, "\\u003c")
+  const jsonLd = JSON.stringify(creatorJsonLd()).replace(/</g, "\\u003c")
 
   return (
     <html

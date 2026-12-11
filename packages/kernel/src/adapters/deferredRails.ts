@@ -1,5 +1,5 @@
 import type { AuthorizationGrant } from "../authority"
-/** Grant-phase rails — interface conformance only (v5 §19: not enabled in production).
+/** Deferred rails — interface conformance only (not enabled in this open-source build).
  *  EVM settlement verification for Arbitrum Sepolia lives in `@railguard/settlement` (see `evidence/arbitrum-sepolia`). */
 import type {
   ExecutionObservation,
@@ -12,7 +12,7 @@ import type { FinancialIntent } from "../intent"
 
 function deferredRail(name: string): ExecutionRail {
   const disabled = (): never => {
-    throw new Error(`${name} adapter is not enabled — enable via Railguard Cloud grant phase`)
+    throw new Error(`${name} rail adapter is not enabled in this open-source build`)
   }
   return {
     name,
@@ -30,7 +30,7 @@ export const createStripeExecutionRail = () => deferredRail("stripe")
 
 /** Stub for conformance registry — reports not enabled */
 export function deferredRailDescriptor(name: string) {
-  return { name, enabled: false, reason: "grant-phase adapter" }
+  return { name, enabled: false, reason: "not enabled in this open-source build" }
 }
 
 export type {

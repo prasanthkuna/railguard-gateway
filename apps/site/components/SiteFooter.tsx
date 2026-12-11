@@ -2,7 +2,7 @@ import Link from "next/link"
 import {
   CONTACT_EMAIL,
   EXTERNAL_LINK,
-  FOUNDER_SOCIAL,
+  CREATOR_SOCIAL,
   GITHUB_GATEWAY,
   LICENSE_URL,
 } from "../lib/constants"
@@ -17,7 +17,7 @@ export function SiteFooter() {
         </a>{" "}
         · built by{" "}
         <Link href="/about" style={{ color: "var(--text)" }}>
-          {FOUNDER_SOCIAL.name}
+          {CREATOR_SOCIAL.name}
         </Link>
       </span>
       <nav aria-label="Footer">

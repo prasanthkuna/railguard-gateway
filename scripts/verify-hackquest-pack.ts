@@ -56,7 +56,7 @@ const urlChecks: { name: string; url: string; bodyMust?: string[] }[] = [
   {
     name: "public Arbitrum proof page",
     url: PUBLIC_PROOF,
-    bodyMust: ["SETTLED", EXEC_ID, "testnet", "0x243ec1e8"],
+    bodyMust: ["Confirmed", EXEC_ID, "testnet", "0x243ec1e8"],
   },
   { name: "site arbitrum", url: "https://railguard-site.vercel.app/ecosystems/arbitrum" },
   { name: "site attack lab", url: "https://railguard-site.vercel.app/attack" },

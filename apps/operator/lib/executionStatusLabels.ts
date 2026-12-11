@@ -3,7 +3,7 @@
 const STATUS_PLAIN: Record<string, string> = {
   AWAITING_BROADCAST: "waiting for wallet transaction",
   SUBMITTED: "transaction submitted — outcome uncertain",
-  SETTLED: "matching transfer verified",
+  SETTLED: "transfer verified on chain",
   FAILED: "verification or execution failed",
   DENIED: "policy denied before broadcast",
   REVERTED: "on-chain revert observed",

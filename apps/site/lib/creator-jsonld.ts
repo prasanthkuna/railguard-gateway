@@ -1,15 +1,15 @@
-import { FOUNDER_SOCIAL, GITHUB_GATEWAY } from "./constants"
+import { CREATOR_SOCIAL, GITHUB_GATEWAY } from "./constants"
 import { siteOrigin } from "./site-seo"
 
-/** Structured data: Railguard is an open-source project built by Prasanth Kuna (no employer/founder role). */
-export function founderJsonLd() {
+/** Structured data: Railguard is an open-source project built by Prasanth Kuna. */
+export function creatorJsonLd() {
   const person = {
     "@type": "Person",
     "@id": `${siteOrigin()}/about#person`,
-    name: FOUNDER_SOCIAL.name,
+    name: CREATOR_SOCIAL.name,
     url: `${siteOrigin()}/about`,
     jobTitle: "Payments and backend engineer",
-    sameAs: [FOUNDER_SOCIAL.github, FOUNDER_SOCIAL.linkedin, FOUNDER_SOCIAL.x],
+    sameAs: [CREATOR_SOCIAL.github, CREATOR_SOCIAL.linkedin, CREATOR_SOCIAL.x],
   }
   return {
     "@context": "https://schema.org",
